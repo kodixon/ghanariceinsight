@@ -1,0 +1,1431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ghana Rice Sector Baseline Repository</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #edf1f9;
+    --surface: #ffffff;
+    --surface2: #f4f6fb;
+    --border: #dde3f0;
+    --purple: #30C700;
+    --navy:   #00A2FF;
+    --teal:   #00CCCD;
+    --green:  #198754;
+    --pink:   #FF2600;
+    --violet: #00A2FF;
+    --amber:  #F8BA00;
+    --red:    #FF2600;
+    --blue:   #00A2FF;
+    --gold:   #F8BA00;
+    --text: #111827;
+    --text-muted: #4b5563;
+    --text-dim: #9ca3af;
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: #f4f6fb;
+    border-bottom: 1px solid var(--border);
+    padding: 28px 48px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(48,199,0,0.05);
+    pointer-events: none;
+  }
+  .header-inner { display: flex; justify-content: space-between; align-items: flex-end; position: relative; z-index: 1; }
+  .header-left {}
+  .header-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 6px;
+  }
+  .header-title {
+    font-family: var(--font-display);
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+  .header-title span { color: var(--purple); }
+  .header-sub {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 6px;
+    font-weight: 300;
+    letter-spacing: 0.3px;
+  }
+  .header-right { text-align: right; }
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(156,163,175,0.10);
+    border: 1px solid rgba(156,163,175,0.35);
+    border-radius: 0;
+    padding: 5px 14px;
+    font-size: 11px;
+    color: #9CA3AF;
+    font-family: var(--font-mono);
+    letter-spacing: 0.3px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+  }
+  .header-badge:hover {
+    background: rgba(156,163,175,0.16);
+    border-color: rgba(156,163,175,0.5);
+    color: #6B7280;
+  }
+  .badge-dot { width: 6px; height: 6px; background: #9CA3AF; border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+  .header-meta { color: var(--text-dim); font-size: 11px; margin-top: 8px; font-family: var(--font-mono); }
+
+  /* TABS */
+  .tabs-bar {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 48px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .tab-btn {
+    padding: 14px 22px;
+    font-size: 12px;
+    font-family: var(--font-body);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    text-transform: uppercase;
+  }
+  .tab-btn:hover { color: var(--purple); }
+  .tab-btn.active { color: var(--purple); border-bottom-color: var(--purple); }
+
+  /* LAYOUT */
+  .tab-panel { display: none; padding: 32px 48px; }
+  .tab-panel.active { display: block; }
+
+  /* GRID */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 24px; }
+  .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; margin-bottom: 24px; }
+  .col-span-2 { grid-column: span 2; }
+  .col-span-3 { grid-column: span 3; }
+  .col-span-4 { grid-column: span 4; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+  }
+  /* Colored KPI tiles — screenshot style */
+  .card.gold  { background: #F8BA00; border-color: transparent; color: #fff; }
+  .card.green { background: #198754; border-color: transparent; color: #fff; }
+  .card.blue  { background: #00A2FF; border-color: transparent; color: #fff; }
+  .card.red   { background: #FF2600; border-color: transparent; color: #fff; }
+  .card.gold::before, .card.green::before, .card.blue::before, .card.red::before { display: none; }
+  .card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:12px 12px 0 0; }
+  .card:not(.gold):not(.green):not(.blue):not(.red)::before { background: #00A2FF; }
+
+  .card-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 6px;
+  }
+  .card:not(.gold):not(.green):not(.blue):not(.red) .card-label { color: var(--text-dim); }
+  .card-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 4px;
+    letter-spacing: 0.3px;
+  }
+  .card:not(.gold):not(.green):not(.blue):not(.red) .card-title { color: var(--text-muted); }
+  .kpi-value {
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .card:not(.gold):not(.green):not(.blue):not(.red) .kpi-value { color: var(--text); }
+  .kpi-unit {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: rgba(255,255,255,0.65);
+    letter-spacing: 1px;
+  }
+  .card:not(.gold):not(.green):not(.blue):not(.red) .kpi-unit { color: var(--text-muted); }
+  .kpi-sub {
+    font-size: 11px;
+    color: #ffffff;
+    margin-top: 6px;
+  }
+  .card:not(.gold):not(.green):not(.blue):not(.red) .kpi-sub { color: var(--text-dim); }
+  .kpi-change {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    padding: 3px 9px;
+    border-radius: 20px;
+    margin-top: 10px;
+    font-weight: 500;
+  }
+  .kpi-change.up { background: rgba(255,255,255,0.22); color: #ffffff; }
+  .kpi-change.dn { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.85); }
+  .card:not(.gold):not(.green):not(.blue):not(.red) .kpi-change.up  { background: rgba(25,135,84,0.10);  color: var(--green); }
+  .card:not(.gold):not(.green):not(.blue):not(.red) .kpi-change.dn  { background: rgba(220,53,69,0.10);  color: var(--red); }
+
+  /* CHART CONTAINERS */
+  .chart-header { margin-bottom: 16px; }
+  .chart-header-row { display: flex; justify-content: space-between; align-items: flex-start; }
+  .chart-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .chart-subtitle { font-size: 11px; color: var(--text-muted); }
+  .source-tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    letter-spacing: 1px;
+    background: #f0f3fb;
+  }
+  .chart-canvas-wrap { position: relative; }
+
+  /* SECTION HEADING */
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-head h2 {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .section-pill {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(48,199,0,0.10);
+    color: var(--purple);
+    border: 1px solid rgba(48,199,0,0.25);
+  }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .data-table th {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    background: #f0f3fb;
+  }
+  .data-table td { padding: 9px 12px; border-bottom: 1px solid #f0f2f5; color: var(--text-muted); }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: #f7f8fa; color: var(--text); }
+  .status-dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #30C700;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .number-cell { font-family: var(--font-mono); font-size: 11px; color: var(--text); }
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    padding: 2px 7px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+  }
+  .tag-full { background: rgba(0,204,205,0.10); color: var(--teal);  border: 1px solid rgba(0,204,205,0.2); }
+  .tag-semi { background: rgba(0,162,255,0.10); color: var(--purple); border: 1px solid rgba(0,162,255,0.2); }
+  .tag-low { background: rgba(220,53,69,0.10); color: var(--red); border: 1px solid rgba(220,53,69,0.2); }
+
+  /* PROGRESS BAR */
+  .prog-wrap { margin-top: 4px; }
+  .prog-bar {
+    background: #dde3f0;
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+    margin-top: 3px;
+  }
+  .prog-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+  .prog-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  /* DONUT LEGEND */
+  .legend { display: flex; flex-direction: column; gap: 6px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text-muted); }
+  .legend-color { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* RESPONSIVE */
+  @media (max-width: 1200px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    .header { padding: 20px 24px; }
+    .tabs-bar { padding: 0 24px; }
+    .tab-panel { padding: 24px; }
+  }
+  @media (max-width: 768px) {
+    .grid-4, .grid-3, .grid-2, .grid-2-1, .grid-1-2 { grid-template-columns: 1fr; }
+    .col-span-2, .col-span-3, .col-span-4 { grid-column: span 1; }
+    .header-inner { flex-direction: column; gap: 16px; align-items: flex-start; }
+    .header-title { font-size: 22px; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #bcc8e4; border-radius: 3px; }
+
+  /* ANIMATION */
+  @keyframes fadeSlideIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .tab-panel.active { animation: fadeSlideIn 0.3s ease forwards; }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+  .flex-row { display: flex; gap: 16px; align-items: center; }
+  .mech-item {
+    flex: 1;
+    background: #f0f3fb;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .mech-num {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--purple);
+  }
+  .mech-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .warn-box {
+    background: rgba(220,53,69,0.06);
+    border: 1px solid rgba(220,53,69,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 11px;
+    color: var(--red);
+    font-family: var(--font-mono);
+    letter-spacing: 0.3px;
+  }
+  .info-box {
+    background: rgba(13,110,253,0.06);
+    border: 1px solid rgba(13,110,253,0.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 11px;
+    color: var(--blue);
+    margin-bottom: 16px;
+  }
+
+  /* FOOTER */
+  .footer {
+    background: #ffffff;
+    border-top: 1px solid var(--border);
+    padding: 24px 48px;
+  }
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .footer-attrib {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    color: var(--text-dim);
+    letter-spacing: 0.3px;
+    text-align: center;
+  }
+  .footer-attrib a {
+    color: var(--purple);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .footer-attrib a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 1200px) {
+    .footer { padding: 14px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="header-label">CARP · Competitive Africa Rice Platform</div>
+      <h1 class="header-title">Ghana <span>Rice Sector</span> Repository</h1>
+      <p class="header-sub">National Production · Trade · Regional Performance · Value Chain Infrastructure</p>
+    </div>
+    <div class="header-right">
+      <a class="header-badge" href="https://www.linkedin.com/in/kodixon/" target="_blank" rel="noopener noreferrer"><span class="badge-dot"></span><em>Dashboard Developer: K.O. Dixon Associates</em></a>
+      <div class="header-meta">Data Sources: SRID-MoFA · USDA-IPAD · GSS-2024 · USDA-FAS</div>
+      <div class="header-meta" style="margin-top:3px;">Coverage: 2020–2025 · All Figures in MT / USD unless noted</div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-bar">
+  <button class="tab-btn active" onclick="showTab('overview')">Overview</button>
+  <button class="tab-btn" onclick="showTab('production')">Production & Yield</button>
+  <button class="tab-btn" onclick="showTab('trade')">Trade & Imports</button>
+  <button class="tab-btn" onclick="showTab('regions')">Regional Breakdown</button>
+  <button class="tab-btn" onclick="showTab('infrastructure')">Infrastructure</button>
+</nav>
+
+<!-- ===== OVERVIEW ===== -->
+<div id="tab-overview" class="tab-panel active">
+
+  <div class="section-head">
+    <h2>Executive Snapshot</h2>
+    <span class="section-pill">2020–2025</span>
+  </div>
+
+  <div class="grid-4">
+    <div class="card gold">
+      <div class="card-label">Rough Production</div>
+      <div class="kpi-value">1.30M</div>
+      <div class="kpi-unit">MT — 2025 USDA Projection</div>
+      <span class="kpi-change up">▲ +15.2% vs 2024</span>
+    </div>
+    <div class="card green" style="background:#61D836;border-color:transparent;color:#fff;">
+      <div class="card-label">National Consumption</div>
+      <div class="kpi-value">1.40M</div>
+      <div class="kpi-unit">MT — 2024</div>
+      <span class="kpi-change up">▲ Recovery from 2023 low</span>
+    </div>
+    <div class="card blue" style="background:#00A2FF;border-color:transparent;color:#fff;">
+      <div class="card-label">Import Volume (GSS)</div>
+      <div class="kpi-value">1.10M</div>
+      <div class="kpi-unit">MT — 2024</div>
+      <span class="kpi-change dn">▼ USD 277M import bill</span>
+    </div>
+    <div class="card red" style="background:#FF2600;border-color:transparent;color:#fff;">
+      <div class="card-label">Supply Gap</div>
+      <div class="kpi-value">690K</div>
+      <div class="kpi-unit">MT — Estimated 2024</div>
+      <div class="kpi-sub">Domestic production vs. consumption deficit</div>
+    </div>
+  </div>
+
+  <div class="grid-4">
+    <div class="card">
+      <div class="card-label">Cultivation Area</div>
+      <div class="kpi-value">434K</div>
+      <div class="kpi-unit">HA — 2024 SRID-MoFA</div>
+      <span class="kpi-change up">▲ +53% since 2020</span>
+    </div>
+    <div class="card">
+      <div class="card-label">Avg Yield (Rough)</div>
+      <div class="kpi-value">3.62</div>
+      <div class="kpi-unit">MT / HA — 2025 SRID Proj.</div>
+      <span class="kpi-change up">▲ from 3.14 in 2024</span>
+    </div>
+    <div class="card">
+      <div class="card-label">Certified Seed Output</div>
+      <div class="kpi-value">34.7K</div>
+      <div class="kpi-unit">MT — 2025</div>
+      <span class="kpi-change up">▲ +23.5% vs 2024</span>
+    </div>
+    <div class="card">
+      <div class="card-label">Irrigated Area (SRID)</div>
+      <div class="kpi-value">61.2K</div>
+      <div class="kpi-unit">HA — 2025</div>
+      <span class="kpi-change up">▲ +80% since 2020</span>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-header-row">
+          <div>
+            <div class="chart-title">Production vs. Consumption Trend</div>
+            <div class="chart-subtitle">Milled rice production vs national consumption volume (MT)</div>
+          </div>
+          <span class="source-tag">SRID-MoFA · USDA</span>
+        </div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:240px">
+        <canvas id="overviewProdConsChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-header-row">
+          <div>
+            <div class="chart-title">Irrigation & Cultivation Area</div>
+            <div class="chart-subtitle">Irrigated vs. total cultivation area (ha) · SRID-MoFA</div>
+          </div>
+          <span class="source-tag">SRID-MoFA</span>
+        </div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:240px">
+        <canvas id="areaChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-title">Import Sources by Volume (2024)</div>
+        <div class="chart-subtitle">Top import origin countries · metric tonnes</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:24px;height:200px">
+        <canvas id="importPieChart" style="max-height:200px;max-width:200px"></canvas>
+        <div class="legend" id="importLegend"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-title">Top Producing Regions (2023)</div>
+        <div class="chart-subtitle">Rough rice production by region (MT)</div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:200px">
+        <canvas id="regionBarChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== PRODUCTION ===== -->
+<div id="tab-production" class="tab-panel">
+  <div class="section-head"><h2>National Production & Yield</h2><span class="section-pill">2020–2025</span></div>
+
+  <div class="grid-4">
+    <div class="card gold">
+      <div class="card-label">Rough Production Peak</div>
+      <div class="kpi-value">1.44M</div>
+      <div class="kpi-unit">MT — 2023 SRID-MoFA</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Milled Production 2023</div>
+      <div class="kpi-value">909K</div>
+      <div class="kpi-unit">MT — SRID-MoFA</div>
+      <span class="kpi-change up">▲ Best on record</span>
+    </div>
+    <div class="card">
+      <div class="card-label">Peak Yield</div>
+      <div class="kpi-value">3.95</div>
+      <div class="kpi-unit">MT/HA — 2023 SRID-MoFA</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Irrigated Share 2025</div>
+      <div class="kpi-value">17%</div>
+      <div class="kpi-unit">Of cultivation area</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-header-row">
+          <div>
+            <div class="chart-title">Rough Rice Production</div>
+            <div class="chart-subtitle">Annual output in metric tonnes — dual source comparison</div>
+          </div>
+          <span class="source-tag">SRID-MoFA · USDA-IPAD</span>
+        </div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:260px">
+        <canvas id="roughProdChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-header-row">
+          <div>
+            <div class="chart-title">Milled Rice Production</div>
+            <div class="chart-subtitle">Annual milled equivalent output (MT)</div>
+          </div>
+          <span class="source-tag">SRID-MoFA</span>
+        </div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:260px">
+        <canvas id="milledProdChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-title">National Yield Trend (Rough Rice)</div>
+        <div class="chart-subtitle">MT per hectare — SRID-MoFA vs USDA-IPAD</div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:240px">
+        <canvas id="yieldNationalChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-title">Cultivation Area Expansion</div>
+        <div class="chart-subtitle">Total cultivated (ha) and irrigated area (ha)</div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:240px">
+        <canvas id="cultivAreaChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card col-span-4">
+    <div class="chart-header">
+      <div class="chart-title">Certified Seed Production</div>
+      <div class="chart-subtitle">Input supply pipeline — certified seed output (MT), 2024–2025</div>
+    </div>
+    <div style="display:flex;gap:32px;align-items:center;padding:20px 0">
+      <div style="flex:1">
+        <div class="prog-label"><span>2024</span><span class="number-cell">28,090 MT</span></div>
+        <div class="prog-bar"><div class="prog-fill" style="width:81%;background:#00A2FF"></div></div>
+      </div>
+      <div style="flex:1">
+        <div class="prog-label"><span>2025</span><span class="number-cell">34,682 MT</span></div>
+        <div class="prog-bar"><div class="prog-fill" style="width:100%;background:#198754"></div></div>
+      </div>
+      <div style="min-width:180px;text-align:center">
+        <div style="font-family:var(--font-display);font-size:36px;color:var(--purple)">+23.5%</div>
+        <div style="font-size:11px;color:var(--text-muted)">Year-on-year growth in certified seed output</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== TRADE ===== -->
+<div id="tab-trade" class="tab-panel">
+  <div class="section-head"><h2>Trade, Consumption & Import Intelligence</h2><span class="section-pill">2021–2025</span></div>
+
+  <div class="grid-4">
+    <div class="card gold">
+      <div class="card-label">Consumption 2021 (Peak)</div>
+      <div class="kpi-value">1.71M</div>
+      <div class="kpi-unit">MT · USD 1.1B value</div>
+      <div class="kpi-sub">Per capita: 61 kg/person</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Import Spend 2024</div>
+      <div class="kpi-value">$277M</div>
+      <div class="kpi-unit">GSS — 1.1M MT volume</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Dominant Supplier</div>
+      <div class="kpi-value">Vietnam</div>
+      <div class="kpi-unit">611K MT in 2024</div>
+      <span class="kpi-change dn">▲ 4.6% of import value: $753M</span>
+    </div>
+    <div class="card">
+      <div class="card-label">India Supply 2024</div>
+      <div class="kpi-value">122K</div>
+      <div class="kpi-unit">MT · USD 124.5M</div>
+      <span class="kpi-change up">▲ Consistent 2nd supplier</span>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-header-row">
+          <div>
+            <div class="chart-title">National Consumption Trend</div>
+            <div class="chart-subtitle">Total volume (MT) and per-capita (kg) — 2021–2024</div>
+          </div>
+          <span class="source-tag">GSS · USDA-FAS</span>
+        </div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:260px">
+        <canvas id="consumptionChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-header-row">
+          <div>
+            <div class="chart-title">Import Volume by Source</div>
+            <div class="chart-subtitle">Multi-year import volumes (MT) — dual source series</div>
+          </div>
+          <span class="source-tag">GSS-2024 · USDA-FAS</span>
+        </div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:260px">
+        <canvas id="importVolumeChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-title">Import Origin Countries — Volume Trend</div>
+        <div class="chart-subtitle">Annual import volumes (MT) by country of origin · 2021–2024</div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:260px">
+        <canvas id="importOriginChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-title">Import Value by Country (USD)</div>
+        <div class="chart-subtitle">Annual import spend per supplying country · 2021–2024</div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:260px">
+        <canvas id="importValueChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chart-header">
+      <div class="chart-title">Consumption vs Import: Supply Balance</div>
+      <div class="chart-subtitle">Demand gap visualised — national consumption against import volumes</div>
+    </div>
+    <div class="chart-canvas-wrap" style="height:220px">
+      <canvas id="balanceChart"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== REGIONS ===== -->
+<div id="tab-regions" class="tab-panel">
+  <div class="section-head"><h2>Regional Production & Yield Performance</h2><span class="section-pill">SRID-MoFA 2020–2023</span></div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-title">Regional Production 2023</div>
+        <div class="chart-subtitle">Rough rice paddy output by region (MT)</div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:320px">
+        <canvas id="regionProd2023Chart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-title">Regional Yield 2023</div>
+        <div class="chart-subtitle">Yield (MT/ha) by region — high performers highlighted</div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:320px">
+        <canvas id="regionYield2023Chart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chart-header">
+      <div class="chart-title">Production Growth by Region (2020→2023)</div>
+      <div class="chart-subtitle">Change in rough rice production (MT) across the four-year period</div>
+    </div>
+    <div class="chart-canvas-wrap" style="height:260px">
+      <canvas id="regionGrowthChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chart-header">
+      <div class="chart-title">Regional Production Time Series</div>
+      <div class="chart-subtitle">Top 6 producing regions — annual rough rice output trend</div>
+    </div>
+    <div class="chart-canvas-wrap" style="height:260px">
+      <canvas id="regionTimelineChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="chart-header">
+      <div class="chart-title">Regional Data Table — 2023</div>
+      <div class="chart-subtitle">Production, yield, and growth against 2020 baseline</div>
+    </div>
+    <table class="data-table" id="regionTable"></table>
+  </div>
+</div>
+
+<!-- ===== INFRASTRUCTURE ===== -->
+<div id="tab-infrastructure" class="tab-panel">
+  <div class="section-head"><h2>Value Chain Infrastructure</h2><span class="section-pill">Irrigation · Milling · Storage · Mechanisation</span></div>
+
+  <!-- Mechanisation KPIs -->
+  <div class="card" style="margin-bottom:16px;">
+    <div class="card-label">MECHANISATION INVENTORY — 2023</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;">
+      <div class="mech-item"><div class="mech-num">2,859</div><div class="mech-label">4-Wheel Tractors</div></div>
+      <div class="mech-item"><div class="mech-num">1,500</div><div class="mech-label">Power Tillers</div></div>
+      <div class="mech-item"><div class="mech-num">268</div><div class="mech-label">Rice Harvesters</div></div>
+      <div class="mech-item"><div class="mech-num">200</div><div class="mech-label">Rice Threshers</div></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Irrigation -->
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-title">Irrigation Schemes — Utilisation & Functionality</div>
+        <div class="chart-subtitle">Irrigable vs utilised area (ha) and functionality rate (%)</div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:260px">
+        <canvas id="irrigationChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-title">Irrigation Schemes — Farmer Coverage</div>
+        <div class="chart-subtitle">Number of farmers per scheme</div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:260px">
+        <canvas id="irrigFarmersChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="chart-header">
+      <div class="chart-title">Irrigation Utilisation Rate by Scheme</div>
+      <div class="chart-subtitle">% of irrigable area actually under cultivation</div>
+    </div>
+    <div id="irrigProgBars" style="padding:8px 0"></div>
+  </div>
+
+  <div class="grid-2">
+    <!-- Milling -->
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-title">Milling Capacity by Mill</div>
+        <div class="chart-subtitle">Annual processing capacity (MT) — all functional mills</div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:280px">
+        <canvas id="millingCapChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="chart-header">
+        <div class="chart-title">Warehouse Storage Capacity</div>
+        <div class="chart-subtitle">Capacity (MT) by operator/facility</div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:280px">
+        <canvas id="warehouseChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="chart-header">
+      <div class="chart-title">Milling Assets — Operational Details</div>
+    </div>
+    <table class="data-table" id="millingTable"></table>
+  </div>
+
+  <div class="card">
+    <div class="chart-header">
+      <div class="chart-title">Warehouse Assets Registry</div>
+    </div>
+    <table class="data-table" id="warehouseTable"></table>
+  </div>
+
+</div>
+
+<script>
+// ======================================================
+// DATA
+// ======================================================
+const YEARS = [2020, 2021, 2022, 2023, 2024, 2025];
+
+const roughProd = {
+  srid: [972000, 1143000, 1087000, 1443000, 1128000, null],
+  usda: [972000, 1143000, 1283000, 1462000, 1100000, 1304000]
+};
+const milledProd = {
+  srid: [671000, 789000, 685000, 909000, 710000, 900000],
+};
+const yieldNat = {
+  srid: [3.34, 3.20, 3.56, 3.95, 3.14, null],
+  usda: [null, null, null, 3.72, 3.51, 3.62]
+};
+const cultivArea = {
+  srid: [283000, 357000, 360000, 433000, 434000, 360000],
+  irrig: [33960, 53550, 54000, 64950, 73780, 61200]
+};
+const consumption = {
+  vol: [null, 1711000, 1400000, 1016000, 1400000, null],
+  perCap: [null, 61.05, 52.1, 54.14, 38.39, null]
+};
+const imports = {
+  gss:  [null, 667000,  850000,  764534,  1100000, 1000000],
+  usda: [null, 1068046, 621267,  850000,  829001,  1000000]
+};
+const importSources = {
+  Vietnam:    [685000, 437915, 584901, 611648],
+  India:      [138304, 81666,  121429, 122307],
+  Thailand:   [88984,  32405,  37942,  57458],
+  China:      [69820,  35000,  40500,  36500],
+  "Côte d'Ivoire": [16525, 18870, 7693, 72],
+  Cambodia:   [1512,   73,     456,    343],
+  USA:        [6302,   125,    261,    293]
+};
+const importValues = {
+  Vietnam:    [307977150, 141655370, 236000000, 752900000],
+  India:      [45257080,  20275470,  12700000,  124500000],
+  Thailand:   [40007206,  10483018,  3983910,   58434786],
+  China:      [31391072,  11322500,  8221500,   37120500],
+};
+const regionData = {
+  'Ahafo':          {prod:[22028,17883,82060,106895], yield:[2.49,0.82,3.19,3.18]},
+  'Ashanti':        {prod:[73442,76269,74527,77708], yield:[4.56,4.61,4.59,4.48]},
+  'Bono':           {prod:[14423,15239,16663,19370], yield:[2.41,2.59,2.65,2.93]},
+  'Bono East':      {prod:[18301,41242,41845,49982], yield:[2.01,2.28,2.22,2.51]},
+  'Central':        {prod:[12308,16246,17866,21430], yield:[3.09,3.37,3.91,4.17]},
+  'Eastern':        {prod:[46853,48498,44670,46985], yield:[4.08,4.32,4.08,4.15]},
+  'Greater Accra':  {prod:[8705,12924,19896,20789],  yield:[5.59,6.69,6.70,6.85]},
+  'North East':     {prod:[37212,97872,103599,92510], yield:[2.36,3.20,3.24,3.10]},
+  'Northern':       {prod:[153425,221798,264842,294858], yield:[2.35,2.86,3.01,2.69]},
+  'Oti':            {prod:[136992,114301,105997,136886], yield:[5.34,4.77,3.94,4.17]},
+  'Savannah':       {prod:[41303,38024,45515,83307], yield:[1.87,2.10,2.21,3.25]},
+  'Upper East':     {prod:[129782,127153,121751,128236], yield:[3.00,2.95,2.91,2.92]},
+  'Upper West':     {prod:[24002,25823,26796,28831], yield:[2.26,2.41,2.43,2.50]},
+  'Volta':          {prod:[181308,184000,199507,198304], yield:[5.36,5.47,5.88,5.75]},
+  'Western':        {prod:[32606,34482,33654,35886], yield:[2.97,3.11,3.17,3.18]},
+  'Western North':  {prod:[54216,71513,84075,101049], yield:[2.04,2.53,2.70,2.72]}
+};
+const irrigation = [
+  {Scheme:'Kpong',    Irrigable:4040, Utilised:2000,  UtilRate:49.5, Farmers:3100, Func:55,  Cropping:'Single'},
+  {Scheme:'Vea',      Irrigable:1977, Utilised:850,   UtilRate:43.0, Farmers:2000, Func:50,  Cropping:'Double'},
+  {Scheme:'Tono',     Irrigable:2860, Utilised:2490,  UtilRate:87.1, Farmers:4000, Func:87,  Cropping:'Double'},
+  {Scheme:'Bontanga', Irrigable:800,  Utilised:557,   UtilRate:69.6, Farmers:1100, Func:70,  Cropping:'Double'},
+  {Scheme:'Weta',     Irrigable:950,  Utilised:550,   UtilRate:57.9, Farmers:1095, Func:70,  Cropping:'Double'},
+  {Scheme:'Okyereko', Irrigable:131,  Utilised:131,   UtilRate:100,  Farmers:131,  Func:100, Cropping:'Double'},
+  {Scheme:'Gollinga', Irrigable:192,  Utilised:150,   UtilRate:78.1, Farmers:195,  Func:70,  Cropping:'Double'},
+  {Scheme:'Aveyime',  Irrigable:722,  Utilised:54,    UtilRate:7.5,  Farmers:100,  Func:65,  Cropping:'Double'},
+];
+const millingData = [
+  {mill:'Avnash, Tamale',                Region:'Northern',  Cap:20,  Annual:85000, Op:80, Rec:65, Auto:'Full'},
+  {mill:'Tamaana, Nasia',                Region:'North East',Cap:12.5,Annual:45000, Op:70, Rec:65, Auto:'Full'},
+  {mill:'Lolandi Rice, Tamale',          Region:'Northern',  Cap:3,   Annual:5000,  Op:75, Rec:55, Auto:'Semi'},
+  {mill:'Amsig Mills',                   Region:'Central',   Cap:3,   Annual:3000,  Op:70, Rec:60, Auto:'Full'},
+  {mill:'IERD Consult Limited',          Region:'Volta',     Cap:3,   Annual:5000,  Op:65, Rec:60, Auto:'Full'},
+  {mill:'Worawora Rice Mill (WRML)',     Region:'Oti',       Cap:3,   Annual:4000,  Op:70, Rec:65, Auto:'Full'},
+  {mill:'HGL Limited',                   Region:'Volta',     Cap:5,   Annual:7000,  Op:80, Rec:60, Auto:'Full'},
+  {mill:'Brazil Agro Business',          Region:'Volta',     Cap:7.5, Annual:10000, Op:75, Rec:65, Auto:'Full'},
+  {mill:'Alsum Farms',                   Region:'Northern',  Cap:3,   Annual:3000,  Op:65, Rec:55, Auto:'Semi'},
+  {mill:'Farmer Globale',                Region:'Volta',     Cap:2,   Annual:2000,  Op:70, Rec:50, Auto:'Semi'},
+  {mill:'Samak Agribusiness',            Region:'Volta',     Cap:6,   Annual:7500,  Op:65, Rec:60, Auto:'Full'},
+  {mill:'Spring Agro',                   Region:'Volta',     Cap:5,   Annual:8000,  Op:75, Rec:62, Auto:'Full'},
+  {mill:'Divine Brainz Ghana',           Region:'Northern',  Cap:3,   Annual:3000,  Op:null,Rec:null,Auto:'Full'},
+];
+const warehouseData = [
+  {name:'GCX Warehouses',            Op:'GCX',      Loc:'Nationwide', Cap:6000},
+  {name:'National Buffer Stock',     Op:'NAFCO',    Loc:'Nationwide', Cap:33000},
+  {name:'One District One Warehouse',Op:'1D1W',     Loc:'Nationwide', Cap:1000},
+  {name:'Enepa Ventures',            Op:'Private',  Loc:'Tema',       Cap:4500},
+  {name:'Grains Leaders Ltd',        Op:'Private',  Loc:'Nkoranza',   Cap:500},
+  {name:'Weinco Ghana (Accra)',       Op:'Private',  Loc:'Accra',      Cap:18000},
+  {name:'Weinco Ghana (Takoradi)',    Op:'Private',  Loc:'Takoradi',   Cap:6000},
+  {name:'Gunda Produce',             Op:'Private',  Loc:'Tamale',     Cap:500},
+  {name:'Savannah Farmers',          Op:'Private',  Loc:'Tamale',     Cap:1000},
+  {name:'CDH Commodities',           Op:'Private',  Loc:'Accra',      Cap:4600},
+  {name:'AGMSIG Resources',          Op:'Private',  Loc:'Accra',      Cap:1000},
+  {name:'BUSACA Agribusiness',       Op:'Private',  Loc:'Tamale',     Cap:1000},
+  {name:'Premium Foods Ltd',         Op:'Private',  Loc:'Kwaso',      Cap:18000},
+  {name:'Faranaya Agribusiness',     Op:'Private',  Loc:'Tamale',     Cap:1000},
+  {name:'GT Accra Poultry Assoc.',   Op:'Private',  Loc:'Sakaman',    Cap:3000},
+];
+
+// ======================================================
+// CHART DEFAULTS
+// ======================================================
+Chart.defaults.color = '#4b5563';
+Chart.defaults.borderColor = '#e0e4eb';
+Chart.defaults.font.family = 'DM Sans';
+Chart.defaults.font.size = 11;
+
+const PALETTE = {
+  purple: '#00A2FF', navy: '#FF2600', teal: '#00CCCD', green: '#198754',
+  pink: '#FF2600', violet: '#00A2FF', amber: '#F8BA00', gold: '#F8BA00',
+  blue: '#00A2FF', red: '#FF2600'
+};
+const COLORS = Object.values(PALETTE);
+
+function mkLine(ctx, labels, datasets, opts={}) {
+  return new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets: datasets.map((d,i) => ({
+      borderColor: COLORS[i % COLORS.length],
+      backgroundColor: COLORS[i % COLORS.length] + '15',
+      borderWidth: 2,
+      pointRadius: 3,
+      pointHoverRadius: 5,
+      tension: 0.35,
+      fill: false,
+      spanGaps: true,
+      ...d
+    }))},
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      layout: opts.layout || {},
+      plugins: { legend: { position:'top', labels:{boxWidth:10,padding:14,font:{size:11}} }, tooltip:{mode:'index',intersect:false} },
+      scales: {
+        x: { grid:{color:'#dde3f0'} },
+        y: { grid:{color:'#dde3f0'}, ...opts.y },
+        ...(opts.y2 ? {y1:{position:'right', grid:{drawOnChartArea:false}, ...opts.y2}} : {})
+      },
+      interaction:{mode:'index'}
+    }
+  });
+}
+
+function mkBar(ctx, labels, datasets, opts={}) {
+  return new Chart(ctx, {
+    type: 'bar',
+    data: { labels, datasets: datasets.map((d,i) => ({
+      backgroundColor: COLORS[i % COLORS.length] + (opts.alpha||'cc'),
+      borderColor: COLORS[i % COLORS.length],
+      borderWidth: 1,
+      borderRadius: 4,
+      ...d
+    }))},
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      indexAxis: opts.horizontal ? 'y' : 'x',
+      layout: opts.layout || {},
+      plugins: { legend: { position:'top', labels:{boxWidth:10,padding:14,font:{size:11}} }, tooltip:{mode:'index',intersect:false} },
+      scales: {
+        x: { grid:{color:'#dde3f0'}, stacked: opts.stacked },
+        y: { grid:{color:'#dde3f0'}, stacked: opts.stacked, ...opts.y },
+        ...(opts.y2 ? { y1: { position: (opts.y2Position || 'left'), grid:{drawOnChartArea:false}, ...opts.y2 } } : {})
+      }
+    }
+  });
+}
+
+function mkDoughnut(ctx, labels, data, colors, rawData=null) {
+  return new Chart(ctx, {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data, backgroundColor: colors, borderColor: '#ffffff', borderWidth: 2, hoverOffset: 6 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '65%',
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${(((rawData && rawData[ctx.dataIndex] != null) ? rawData[ctx.dataIndex] : ctx.raw)/1000).toFixed(0)}K MT` } } }
+    }
+  });
+}
+
+// ======================================================
+// OVERVIEW CHARTS
+// ======================================================
+// Prod vs Consumption
+mkLine(document.getElementById('overviewProdConsChart'), YEARS,
+  [
+    { label:'Milled Production (SRID)', data: milledProd.srid },
+    { label:'National Consumption', data: consumption.vol },
+    { label:'Import Volume (USDA-FAS)', data: imports.usda, borderColor:'#7A7A7A', backgroundColor:'#7A7A7A15' }
+  ],
+  {
+    layout: { padding: { left: 8 } },
+    y: { afterFit: (scale) => { scale.width = Math.max(scale.width, 65); } }
+  }
+);
+
+// Area chart
+mkLine(document.getElementById('areaChart'), YEARS,
+  [
+    { label:'Cultivation Area (ha) SRID', data: cultivArea.srid },
+    { label:'Irrigated Area (ha) SRID', data: cultivArea.irrig, fill: true, backgroundColor: '#FF260033' }
+  ],
+  {
+    layout: { padding: { left: 8 } },
+    y: { afterFit: (scale) => { scale.width = Math.max(scale.width, 65); } }
+  }
+);
+
+// Import pie 2024
+const importYearIdx = 3; // 2024
+const normLabel = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const pieOtherKeys = new Set(["cote d'ivoire", "cambodia", "usa"]);
+const impPieEntries = Object.entries(importSources).map(([label, vals]) => ({ label, value: vals[importYearIdx] || 0 }));
+const othersTotal = impPieEntries
+  .filter(e => pieOtherKeys.has(normLabel(e.label)))
+  .reduce((sum, e) => sum + e.value, 0);
+const impPieMain = impPieEntries.filter(e => !pieOtherKeys.has(normLabel(e.label)));
+if (othersTotal > 0) impPieMain.push({ label: "Others (Côte d'Ivoire, Cambodia, USA)", value: othersTotal });
+const impPieLabels = impPieMain.map(e => e.label);
+const impPieData = impPieMain.map(e => e.value);
+// Display-only nudge so "Others" remains visible without changing reported label percentages.
+const impPieDisplayData = [...impPieData];
+const dispVietnamIdx = impPieLabels.findIndex(l => l.toLowerCase() === 'vietnam');
+const dispOthersIdx = impPieLabels.findIndex(l => l.toLowerCase().startsWith('others'));
+if (dispVietnamIdx >= 0 && dispOthersIdx >= 0) {
+  const total = impPieData.reduce((a,b) => a + b, 0);
+  const transfer = total * 0.008; // subtle 0.8% visual shift
+  if (impPieDisplayData[dispVietnamIdx] > transfer) {
+    impPieDisplayData[dispVietnamIdx] -= transfer;
+    impPieDisplayData[dispOthersIdx] += transfer;
+  }
+}
+const impPieColors = [PALETTE.teal, PALETTE.blue, PALETTE.amber, '#929292', PALETTE.green, PALETTE.purple, PALETTE.red];
+const vietnamIdx = impPieLabels.findIndex(l => l.toLowerCase() === 'vietnam');
+if (vietnamIdx >= 0) impPieColors[vietnamIdx] = '#FF2600';
+const indiaIdx = impPieLabels.findIndex(l => l.toLowerCase() === 'india');
+if (indiaIdx >= 0) impPieColors[indiaIdx] = '#00A2FF';
+const chinaIdx = impPieLabels.findIndex(l => l.toLowerCase() === 'china');
+if (chinaIdx >= 0) impPieColors[chinaIdx] = '#61D836';
+const othersIdx = impPieLabels.findIndex(l => l.toLowerCase().startsWith('others'));
+if (othersIdx >= 0) impPieColors[othersIdx] = '#929292';
+mkDoughnut(document.getElementById('importPieChart'), impPieLabels, impPieDisplayData, impPieColors, impPieData);
+const legEl = document.getElementById('importLegend');
+impPieLabels.forEach((l,i) => {
+  const total = impPieData.reduce((a,b)=>a+b,0);
+  const pct = ((impPieData[i]/total)*100).toFixed(1);
+  legEl.innerHTML += `<div class="legend-item"><span class="legend-color" style="background:${impPieColors[i]}"></span><span>${l}</span><span style="margin-left:auto;font-family:var(--font-mono);font-size:10px;color:var(--text)">${pct}%</span></div>`;
+});
+
+// Region bar 2023
+const regionNames = Object.keys(regionData);
+const regionProd2023 = regionNames.map(r => regionData[r].prod[3]);
+const sorted = regionNames.map((n,i)=>({n, v:regionProd2023[i]})).sort((a,b)=>b.v-a.v).slice(0,10);
+const rainbowBars = ['#FF2600','#FF7A00','#F8BA00','#61D836','#00CCCD','#00A2FF','#3F51B5','#000000','#A0A0A0','#795548'];
+mkBar(document.getElementById('regionBarChart'),
+  sorted.map(r=>r.n), [{
+    label:'Production (MT)',
+    data: sorted.map(r=>r.v),
+    backgroundColor: sorted.map((_,i)=>rainbowBars[i%rainbowBars.length]+'bb'),
+    borderColor: 'transparent',
+    borderWidth: 0
+  }],
+  {
+    horizontal: true,
+    y: {
+      ticks: { autoSkip: false },
+      afterFit: (scale) => { scale.width = Math.max(scale.width, 90); }
+    }
+  }
+);
+
+// ======================================================
+// PRODUCTION CHARTS
+// ======================================================
+mkLine(document.getElementById('roughProdChart'), YEARS,
+  [
+    { label:'SRID-MoFA', data: roughProd.srid },
+    { label:'USDA-IPAD', data: roughProd.usda }
+  ]
+);
+mkLine(document.getElementById('milledProdChart'), ['2020','2021','2022','2023','2024','2025'],
+  [{ label:'Milled Rice (MT)', data: milledProd.srid, fill:true, backgroundColor:'#00A2FF33' }]
+);
+mkLine(document.getElementById('yieldNationalChart'), YEARS,
+  [
+    { label:'SRID-MoFA (MT/ha)', data: yieldNat.srid },
+    { label:'USDA-IPAD (MT/ha)', data: yieldNat.usda }
+  ]
+);
+mkBar(document.getElementById('cultivAreaChart'), YEARS,
+  [
+    { label:'Total Cultivation (ha)', data: cultivArea.srid },
+    { label:'Irrigated Area (ha)', data: cultivArea.irrig }
+  ]
+);
+
+// ======================================================
+// TRADE CHARTS
+// ======================================================
+const tradeYears = ['2021','2022','2023','2024'];
+mkBar(document.getElementById('consumptionChart'), tradeYears,
+  [
+    { label:'Volume (MT)', data: [1711000,1400000,1016000,1400000] },
+    { label:'Per Capita (kg × 10,000)', data: [610500,521000,541400,383900] }
+  ]
+);
+mkLine(document.getElementById('importVolumeChart'), ['2021','2022','2023','2024','2025'],
+  [
+    { label:'GSS-2024 (MT)', data: imports.gss.slice(1) },
+    { label:'USDA-FAS (MT)', data: imports.usda.slice(1) }
+  ]
+);
+const srcColors = [PALETTE.teal, PALETTE.blue, PALETTE.amber, '#929292', PALETTE.green, PALETTE.red, PALETTE.purple];
+const srcKeys = Object.keys(importSources);
+mkBar(document.getElementById('importOriginChart'), tradeYears,
+  srcKeys.map((k,i) => ({
+    label:k,
+    data: importSources[k],
+    backgroundColor: (k === 'Vietnam' ? '#30C700' : k === "Côte d'Ivoire" ? '#000000' : k === 'USA' ? '#6C7293' : srcColors[i%srcColors.length])+'bb',
+    borderColor: (k === 'Vietnam' ? '#30C700' : k === "Côte d'Ivoire" ? '#000000' : k === 'USA' ? '#6C7293' : srcColors[i])
+  })),
+  { stacked: true }
+);
+mkBar(document.getElementById('importValueChart'), tradeYears,
+  Object.keys(importValues).map((k,i) => ({ label:k, data: importValues[k].map(v=>v/1e6), backgroundColor:(k === 'Vietnam' ? '#30C700' : srcColors[i])+'bb', borderColor:(k === 'Vietnam' ? '#30C700' : srcColors[i]) })),
+  { stacked:true, y:{ title:{display:true,text:'USD Million'} } }
+);
+// Balance chart
+mkBar(document.getElementById('balanceChart'), tradeYears,
+  [
+    { label:'Consumption (MT)', data:[1711000,1400000,1016000,1400000] },
+    { label:'Import (USDA-FAS MT)', data:[1068046,621267,850000,829001] },
+    { label:'Milled Production (MT)', data:[789000,685000,909000,710000], backgroundColor:'#30C700bb', borderColor:'#30C700' }
+  ]
+);
+
+// ======================================================
+// REGION CHARTS
+// ======================================================
+const regSorted2023 = Object.entries(regionData).map(([n,d])=>({n,prod:d.prod[3],yld:d.yield[3]}).valueOf ? {n, prod:d.prod[3], yld:d.yield[3]} : null)
+  .filter(x=>x).sort((a,b)=>b.prod-a.prod);
+
+mkBar(document.getElementById('regionProd2023Chart'),
+  regSorted2023.map(r=>r.n),
+  [{ label:'Production (MT)', data: regSorted2023.map(r=>r.prod),
+     backgroundColor: '#00A2FFdd',
+     borderColor: 'transparent',
+     borderWidth: 0 }],
+  { horizontal:true }
+);
+
+const regYieldSorted = Object.entries(regionData).map(([n,d])=>({n,yld:d.yield[3]})).sort((a,b)=>b.yld-a.yld);
+mkBar(document.getElementById('regionYield2023Chart'),
+  regYieldSorted.map(r=>r.n),
+  [{ label:'Yield MT/ha', data: regYieldSorted.map(r=>r.yld),
+     backgroundColor: '#00A2FFdd',
+     borderColor: 'transparent',
+     borderWidth: 0 }],
+  { horizontal:true }
+);
+
+const growthData = Object.entries(regionData).map(([n,d])=>({n, growth: d.prod[3]-d.prod[0]})).sort((a,b)=>b.growth-a.growth);
+mkBar(document.getElementById('regionGrowthChart'),
+  growthData.map(r=>r.n),
+  [{ label:'Production Growth (MT)', data: growthData.map(r=>r.growth),
+     backgroundColor: growthData.map(r => r.growth < 0 ? '#FF2600dd' : '#30C700dd'),
+     borderColor: 'transparent',
+     borderWidth: 0 }]
+);
+
+const top6 = Object.entries(regionData).map(([n,d])=>({n,prod2023:d.prod[3]})).sort((a,b)=>b.prod2023-a.prod2023).slice(0,6).map(r=>r.n);
+mkLine(document.getElementById('regionTimelineChart'), ['2020','2021','2022','2023'],
+  top6.map((n,i) => ({
+    label:n,
+    data: regionData[n].prod,
+    ...(n === 'Ahafo' ? { borderColor:'#7A7A7A', backgroundColor:'#7A7A7A15' } : {}),
+    ...(n === 'Western North' ? { borderColor:'#F8BA00', backgroundColor:'#F8BA0015' } : {})
+  }))
+);
+
+// Region Table
+const rTable = document.getElementById('regionTable');
+rTable.innerHTML = `<thead><tr><th>Region</th><th>Prod 2020 (MT)</th><th>Prod 2023 (MT)</th><th>Growth</th><th>Yield 2023 (MT/ha)</th><th>Yield Grade</th></tr></thead>`;
+const tbody = document.createElement('tbody');
+Object.entries(regionData).sort((a,b)=>b[1].prod[3]-a[1].prod[3]).forEach(([n,d]) => {
+  const g = d.prod[3]-d.prod[0];
+  const gPct = ((g/d.prod[0])*100).toFixed(0);
+  const yld = d.yield[3];
+  const grade = yld>=5
+    ? '<span class="tag" style="background:#F8BA0033;border:1px solid #F8BA00;color:#F8BA00;">HIGH</span>'
+    : yld>=3.5
+      ? '<span class="tag" style="background:#30C70033;border:1px solid #30C700;color:#30C700;">MED</span>'
+      : '<span class="tag tag-low">LOW</span>';
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td><strong>${n}</strong></td><td class="number-cell">${d.prod[0].toLocaleString()}</td><td class="number-cell">${d.prod[3].toLocaleString()}</td><td class="number-cell" style="color:${g>=0?'#30C700':'#FF2600'}">${g>=0?'+':''}${g.toLocaleString()} (${g>=0?'+':''}${gPct}%)</td><td class="number-cell">${yld}</td><td>${grade}</td>`;
+  tbody.appendChild(tr);
+});
+rTable.appendChild(tbody);
+
+// ======================================================
+// INFRASTRUCTURE CHARTS
+// ======================================================
+// Irrigation
+mkBar(document.getElementById('irrigationChart'),
+  irrigation.map(s=>s.Scheme),
+  [
+    { label:'Irrigable Area (ha)', data: irrigation.map(s=>s.Irrigable), backgroundColor:'#00A2FFdd', borderColor:'transparent', borderWidth:0 },
+    { label:'Utilised Area (ha)', data: irrigation.map(s=>s.Utilised), backgroundColor:'#FF2600dd', borderColor:'transparent', borderWidth:0 },
+    { label:'Functionality %', data: irrigation.map(s=>s.Func), type:'line',
+      borderColor: '#7A7A7A', backgroundColor: '#7A7A7A20',
+      yAxisID:'y1', borderWidth:2, pointRadius:4, fill:false }
+  ],
+  { y2: { min:45, max:105, title:{display:true,text:'Functionality %'} }, y2Position:'right' }
+);
+
+mkBar(document.getElementById('irrigFarmersChart'),
+  irrigation.map(s=>s.Scheme),
+  [{ label:'Farmers', data: irrigation.map(s=>s.Farmers||0),
+     backgroundColor: '#30C700dd',
+     borderColor: 'transparent',
+     borderWidth: 0 }]
+);
+
+// Util rate progress bars
+const irrigProg = document.getElementById('irrigProgBars');
+irrigation.forEach(s => {
+  const pct = s.UtilRate || 0;
+  const color = (s.Scheme === 'Tono' || s.Scheme === 'Okyereko')
+    ? '#30C700'
+    : (pct >= 80 ? '#00CCCD' : pct >= 50 ? '#00A2FF' : '#FF2600');
+  irrigProg.innerHTML += `
+    <div style="margin-bottom:10px">
+      <div class="prog-label"><span>${s.Scheme}</span><span class="number-cell">${pct}%</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${color}"></div></div>
+    </div>`;
+});
+
+// Milling chart
+mkBar(document.getElementById('millingCapChart'),
+  millingData.map(m=>m.mill.split(',')[0]),
+  [
+    { label:'Annual Capacity (MT)', data: millingData.map(m=>m.Annual), borderColor:'transparent', borderWidth:0 },
+    { label:'Operating Ratio %', data: millingData.map(m=>m.Op||0), type:'line',
+      borderColor:'#7A7A7A', backgroundColor:'#7A7A7A20',
+      yAxisID:'y1', borderWidth:2, pointRadius:3, fill:false, spanGaps:true }
+  ],
+  { horizontal:true, y2:{ display:false, max:110 } }
+);
+
+// Warehouse
+const wSorted = [...warehouseData].sort((a,b)=>b.Cap-a.Cap);
+mkBar(document.getElementById('warehouseChart'),
+  wSorted.map(w=>w.name),
+  [{ label:'Capacity (MT)', data:wSorted.map(w=>w.Cap),
+     backgroundColor: '#00A2FFdd',
+     borderColor: 'transparent',
+     borderWidth: 0,
+     barPercentage: 0.7,
+     categoryPercentage: 0.7 }],
+  {
+    horizontal:true,
+    layout:{ padding:{ left: 8 } },
+    y:{
+      ticks:{ autoSkip:false, font:{ size:10 } },
+      // Reserve enough width for long warehouse names so labels don't clip.
+      afterFit: (scale) => { scale.width = Math.max(scale.width, 150); }
+    }
+  }
+);
+
+// Milling Table
+const mTable = document.getElementById('millingTable');
+mTable.innerHTML = `<thead><tr><th>Mill</th><th>Region</th><th>Cap (MT/hr)</th><th>Annual (MT)</th><th>Op. Ratio</th><th>Recovery</th><th>Automation</th></tr></thead>`;
+const mtbody = document.createElement('tbody');
+millingData.forEach(m => {
+  const aTag = m.Auto==='Full'
+    ? `<span class="tag" style="background:#30C70033;border:1px solid #30C700;color:#30C700;">FULL AUTO</span>`
+    : `<span class="tag tag-semi">SEMI AUTO</span>`;
+  mtbody.innerHTML += `<tr><td><span class="status-dot"></span>${m.mill}</td><td>${m.Region}</td><td class="number-cell">${m.Cap}</td><td class="number-cell">${m.Annual.toLocaleString()}</td><td class="number-cell">${m.Op||'—'}${m.Op?'%':''}</td><td class="number-cell">${m.Rec||'—'}${m.Rec?'%':''}</td><td>${aTag}</td></tr>`;
+});
+mTable.appendChild(mtbody);
+
+// Warehouse Table
+const wTable = document.getElementById('warehouseTable');
+wTable.innerHTML = `<thead><tr><th>Warehouse</th><th>Operator</th><th>Location</th><th>Capacity (MT)</th><th>Status</th></tr></thead>`;
+const wtbody = document.createElement('tbody');
+warehouseData.forEach(w => {
+  wtbody.innerHTML += `<tr><td><span class="status-dot"></span>${w.name}</td><td>${w.Op}</td><td>${w.Loc}</td><td class="number-cell">${w.Cap.toLocaleString()}</td><td><span class="tag" style="background:#30C70033;border:1px solid #30C700;color:#30C700;">FUNCTIONAL</span></td></tr>`;
+});
+wTable.appendChild(wtbody);
+
+// ======================================================
+// TABS
+// ======================================================
+</script>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-attrib"><span id="footerDate"></span> Created with ❤️ by <a href="https://www.linkedin.com/in/kodixon/" target="_blank" rel="noopener noreferrer">K.O. Dixon Associates</a></div>
+  </div>
+</footer>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ======================================================
+// FOOTER ATTRIBUTION DATE
+// ======================================================
+(function setFooterAttributionDate() {
+  const el = document.getElementById('footerDate');
+  if (!el) return;
+  const now = new Date();
+  const monthYear = now.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+  el.textContent = `© ${monthYear}. `;
+})();
+</script>
+</body>
+</html>
